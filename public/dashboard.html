@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIP Tracker — Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dashboard-page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>
+        <span>PIP Tracker</span>
+      </div>
+      <div class="header-right">
+        <span id="rolebadge" class="role-badge"></span>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- Stats bar -->
+    <section class="stats-row" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-value" id="statActive">—</div>
+        <div class="stat-label">Active PIPs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statTotal">—</div>
+        <div class="stat-label">Total Headcount</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statPct">—</div>
+        <div class="stat-label">% of Staff on PIP</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="statCompleted">—</div>
+        <div class="stat-label">Completed PIPs</div>
+      </div>
+    </section>
+
+    <!-- BPO Headcount editors (editor only) -->
+    <section id="headcountSection" class="panel hidden">
+      <div class="panel-header">
+        <h2>Headcount by BPO</h2>
+        <p class="panel-subtitle">Update total agent headcount per BPO for percentage calculations.</p>
+      </div>
+      <div id="headcountCards" class="headcount-cards"></div>
+    </section>
+
+    <!-- Filters & Add button -->
+    <section class="toolbar">
+      <div class="filters">
+        <select id="filterBpo" class="filter-select">
+          <option value="">All BPOs</option>
+          <option value="BPO 1">BPO 1</option>
+          <option value="BPO 2">BPO 2</option>
+        </select>
+        <select id="filterStatus" class="filter-select">
+          <option value="">All Statuses</option>
+          <option value="Active">Active</option>
+          <option value="Completed">Completed</option>
+          <option value="Extended">Extended</option>
+          <option value="Terminated">Terminated</option>
+          <option value="Converted">Converted to Termination</option>
+        </select>
+        <input type="text" id="filterSearch" class="filter-search" placeholder="Search by name..." />
+      </div>
+      <button id="addPipBtn" class="btn btn-primary hidden">+ Add PIP</button>
+    </section>
+
+    <!-- PIP Table -->
+    <section class="table-wrapper">
+      <table class="pip-table" id="pipTable">
+        <thead>
+          <tr>
+            <th>Agent Name</th>
+            <th>BPO</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Expected Outcome</th>
+            <th>Reason for Initiation</th>
+            <th id="actionsHeader" class="hidden">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="pipBody">
+          <tr><td colspan="8" class="table-loading">Loading...</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </main>
+
+  <!-- Add/Edit Modal -->
+  <div id="pipModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add PIP</h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+      </div>
+      <form id="pipForm" class="modal-body">
+        <input type="hidden" id="pipId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pipName">Agent Name <span class="req">*</span></label>
+            <input type="text" id="pipName" placeholder="Full name" required />
+          </div>
+          <div class="form-group">
+            <label for="pipBpo">BPO <span class="req">*</span></label>
+            <select id="pipBpo" required>
+              <option value="">Select BPO</option>
+              <option value="BPO 1">BPO 1</option>
+              <option value="BPO 2">BPO 2</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="pipStart">Start Date <span class="req">*</span></label>
+            <input type="date" id="pipStart" required />
+          </div>
+          <div class="form-group">
+            <label for="pipEnd">End Date <span class="req">*</span></label>
+            <input type="date" id="pipEnd" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="pipStatus">Status <span class="req">*</span></label>
+          <select id="pipStatus" required>
+            <option value="Active">Active</option>
+            <option value="Completed">Completed</option>
+            <option value="Extended">Extended</option>
+            <option value="Terminated">Terminated</option>
+            <option value="Converted">Converted to Termination</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pipOutcome">Expected Outcome <span class="req">*</span></label>
+          <textarea id="pipOutcome" rows="3" placeholder="Describe the expected outcome if the agent meets PIP requirements..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="pipReason">Reason for PIP Initiation <span class="req">*</span></label>
+          <textarea id="pipReason" rows="3" placeholder="Describe the performance issues that led to this PIP..." required></textarea>
+        </div>
+        <div id="formError" class="error-msg hidden"></div>
+        <div class="modal-footer">
+          <button type="button" id="cancelBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" id="saveBtn" class="btn btn-primary">Save PIP</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete confirm modal -->
+  <div id="deleteModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Delete PIP</h2>
+        <button class="modal-close" id="deleteClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete the PIP for <strong id="deleteName"></strong>? This cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="deleteCancelBtn" class="btn btn-ghost">Cancel</button>
+        <button id="deleteConfirmBtn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
